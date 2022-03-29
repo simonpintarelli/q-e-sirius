@@ -10,7 +10,7 @@ MODULE mod_sirius
   !
   IMPLICIT NONE
   !
-  LOGICAL :: use_veff_callback = .FALSE.
+  LOGICAL :: use_veff_callback = .TRUE.
   !! If true, the effective potential (Vha + Vxc + Vloc) is computed by QE
   !
   LOGICAL :: always_setup_sirius = .FALSE.
@@ -182,7 +182,7 @@ MODULE mod_sirius
     !! Callback function to compute effective potential by QE
     !
     USE scf,      ONLY : rho, rho_core, rhog_core, v
-    USE ener,     ONLY : ehart, vtxc, etxc
+    USE ener,     ONLY : ehart, vtxc, etxc, etxcc
     USE ldaU,     ONLY : eth
     USE extfield, ONLY : tefield, etotefield
     !
@@ -192,6 +192,9 @@ MODULE mod_sirius
     !
     CALL get_density_from_sirius()
     CALL v_of_rho( rho, rho_core, rhog_core, ehart, etxc, vtxc, eth, etotefield, charge, v )
+
+    CALL set_qe_energies(gs_handler, ehart, etxc * 0.5d0, vtxc * 0.5d0, eth * 0.5d0, etotefield * 0.5d0)
+
     CALL put_potential_to_sirius()
     !
   END SUBROUTINE calc_veff
